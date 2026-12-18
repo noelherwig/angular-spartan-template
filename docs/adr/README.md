@@ -9,6 +9,9 @@ This folder holds the architecture decisions of the project. Each decision is on
   ADR to the index below.
 - Give each ADR one of these statuses: `proposed`, `accepted`, `rejected`, `deprecated` or
   `superseded by ADR-XXXX`.
+- Set the final status before you merge the ADR. The merge is the decision. `pnpm adr:check`
+  fails in CI when an ADR is `proposed` or has an unknown status. Use an RFC for an open
+  proposal.
 - Do not change the decision in an accepted ADR. Write a new ADR that supersedes it.
 - Start with an [RFC](../rfc/README.md) when a change needs discussion first.
 
