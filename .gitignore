@@ -50,6 +50,7 @@ Thumbs.db
 /test-results
 /blob-report
 /.features-gen
+/.vitest
 
 # Claude Code local settings
 .claude/settings.local.json
