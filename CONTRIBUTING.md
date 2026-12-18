@@ -27,8 +27,8 @@ app is in [docs/architecture.md](docs/architecture.md). The e2e rules are in
 
 ## Planning
 
-Plan the work in vertical slices. See
-[ADR-0001](docs/adr/0001-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md).
+Plan the work in vertical slices. The app then works after each merge, and each pull request stays
+small.
 
 - Make one GitHub milestone for each version.
 - Make one issue for each slice. A slice is a thin change through all layers.

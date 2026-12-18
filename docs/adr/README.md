@@ -18,7 +18,4 @@ This folder holds the architecture decisions of the project. Each decision is on
 ## Index
 
 <!-- adr-index:start -->
-
-- [ADR-0001](./0001-plan-the-work-in-vertical-slices-with-a-human-review-of-each-change.md): Plan the work in vertical slices with a human review of each change
-
 <!-- adr-index:end -->
