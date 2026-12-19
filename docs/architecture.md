@@ -45,7 +45,7 @@ src/
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 e2e/                           Playwright BDD features and steps
 eslint-rules/                  local ESLint rules
-scripts/                       repository scripts (coverage, Pages base href, e2e server, e2e checks, ADR and RFC files, ADR check)
+scripts/                       repository scripts (coverage, Pages base href, e2e server, e2e checks, PR checks, ADR and RFC files, ADR check)
 docs/                          architecture, ADRs and RFCs
 ```
 
@@ -192,24 +192,25 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 
 `pnpm install` installs the Git hooks with Husky.
 
-| Hook       | Action                                                   |
-| ---------- | -------------------------------------------------------- |
-| pre-commit | lint-staged runs ESLint and Prettier on the staged files |
-| commit-msg | commitlint checks the Conventional Commits format        |
-| pre-push   | `pnpm typecheck` and `pnpm test:unit`                    |
+| Hook       | Action                                                                             |
+| ---------- | ---------------------------------------------------------------------------------- |
+| pre-commit | Stops a commit on `main`. lint-staged runs ESLint and Prettier on the staged files |
+| commit-msg | commitlint checks the Conventional Commits format                                  |
+| pre-push   | `pnpm typecheck` and `pnpm test:unit`                                              |
 
 ## Delivery
 
-| Topic         | Behaviour                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| Workflows     | The workflows are in `.github/workflows`.                                                         |
-| Deployment    | After CI passes on `main`, the deploy workflow publishes the build to the `gh-pages` branch.      |
-| PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                        |
-| Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.          |
-| Deep links    | The build copies `index.html` to `404.html`.                                                      |
-| Releases      | release-please keeps a Release PR open. A merge of that PR makes a version tag and a release.     |
-| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically. |
-| Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.             |
+| Topic         | Behaviour                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Workflows     | The workflows are in `.github/workflows`.                                                           |
+| PR checks     | The workflow "PR checks" checks the PR title, `Closes #<issue>` and an ADR for each new dependency. |
+| Deployment    | After CI passes on `main`, the deploy workflow publishes the build to the `gh-pages` branch.        |
+| PR previews   | Each pull request gets a preview at `<pages-url>/pr-preview/pr-<number>/`.                          |
+| Base href     | CI calculates the base href from the repository name with `scripts/pages-base-href.mjs`.            |
+| Deep links    | The build copies `index.html` to `404.html`.                                                        |
+| Releases      | release-please keeps a Release PR open. A merge of that PR makes a version tag and a release.       |
+| Dependencies  | Dependabot opens weekly grouped updates for npm and GitHub Actions. Nothing merges automatically.   |
+| Repo settings | `scripts/setup-repo.sh` applies the GitHub settings one time for each new repository.               |
 
 A deployment of `main` does not depend on a release.
 
