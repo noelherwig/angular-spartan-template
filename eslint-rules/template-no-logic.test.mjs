@@ -13,13 +13,16 @@ const ruleTester = new RuleTester({ languageOptions: { parser: templateParser } 
 
 ruleTester.run('template-no-logic', rule, {
   valid: [
-    { name: 'a signal read', code: '<p>{{ tasks().length }} tasks</p>' },
-    { name: 'a signal read on a property', code: '@if (tasks.isLoading()) {<p>Loading</p>}' },
+    { name: 'a signal read', code: '<p>{{ deliveries().length }} deliveries</p>' },
+    {
+      name: 'a signal read on a property',
+      code: '@if (deliveryTracker.isLoading()) {<p>Loading</p>}',
+    },
     { name: 'a safe signal read', code: '<p>{{ user?.name() }}</p>' },
     { name: 'a pipe with an argument', code: "<p>{{ dueDate | date: 'EEEE' }}</p>" },
     {
       name: 'an event binding with an argument',
-      code: '<button (click)="toggleSelection(task.id)">Tap</button>',
+      code: '<button (click)="selectionToggled.emit(delivery.id)">Tap</button>',
     },
     {
       name: 'an output binding with $event',
@@ -33,7 +36,7 @@ ruleTester.run('template-no-logic', rule, {
   invalid: [
     {
       name: 'a method call with an argument on a signal',
-      code: '<p>{{ selectedTaskIds().has(taskId) }}</p>',
+      code: '<p>{{ selectedDeliveryIds().has(deliveryId) }}</p>',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
@@ -43,17 +46,17 @@ ruleTester.run('template-no-logic', rule, {
     },
     {
       name: 'a call with an argument in a property binding',
-      code: '<button [disabled]="isLocked(task)"></button>',
+      code: '<button [disabled]="isLocked(delivery)"></button>',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
       name: 'a call with an argument in a control flow block',
-      code: '@if (hasTask(taskId)) {<p>Yes</p>}',
+      code: '@if (hasDelivery(deliveryId)) {<p>Yes</p>}',
       errors: [{ messageId: 'callWithArguments' }],
     },
     {
       name: 'a method call without arguments on the result of a call',
-      code: '<p>{{ selectedTaskIds().values() }}</p>',
+      code: '<p>{{ deliveries().values() }}</p>',
       errors: [{ messageId: 'chainedCall' }],
     },
   ],

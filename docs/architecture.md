@@ -99,6 +99,7 @@ Each layer imports only from the layers below it. The root files can import each
 | A component with domain state or domain logic            | `features/<name>/<component>/`                         |
 | A child component that only one component uses           | The folder of that component                           |
 | A domain service, a domain type, a domain function       | `features/<name>/`                                     |
+| The state of a feature                                   | A service in `features/<name>/`, provided by a parent  |
 | A singleton service, an interceptor, an error handler    | `core/`                                                |
 | The layout of the app                                    | `core/`                                                |
 | A pipe, a directive, a utility, a wrapper around Spartan | `shared/`                                              |
