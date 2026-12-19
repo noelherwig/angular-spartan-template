@@ -24,6 +24,9 @@ const TEST_DOUBLE_WITHOUT_ROLE = '[id.type="Identifier"][id.name!=/^fake|(Spy|Mo
 const TEST_DOUBLE_MESSAGE =
   'Name a test double after its role: fakeStorage, consoleErrorSpy or saveMock.';
 
+/** Matches a Given(), When() or Then() call in an e2e step file. */
+const BDD_STEP_CALL = 'CallExpression[callee.name=/^(Given|When|Then)$/]';
+
 /**
  * Blocks JavaScript private members (`#name`). The project uses the TypeScript `private` keyword.
  * Each block that sets `no-restricted-syntax` must include this entry, because ESLint replaces
@@ -284,6 +287,65 @@ module.exports = defineConfig([
     // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
     files: ['src/**/*.ts', 'e2e/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
+    // E2E steps: function-style steps, Cucumber expressions with typed parameters, web-first
+    // assertions and user-facing locators. This block replaces the no-restricted-syntax options of
+    // the block above for e2e, so it also includes NO_PRIVATE_IDENTIFIER.
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector: 'Decorator',
+          message: 'Write function-style steps: Given(text, function). Do not use decorators.',
+        },
+        {
+          selector: 'ClassDeclaration',
+          message: 'Write function-style steps: Given(text, function). Do not use classes.',
+        },
+        {
+          selector: `${BDD_STEP_CALL} > Literal.arguments:first-child[regex]`,
+          message: 'Write the step text as a Cucumber expression: {string}, {word} or {int}.',
+        },
+        {
+          selector: `${BDD_STEP_CALL} > :function > Identifier.params:not([typeAnnotation])`,
+          message: 'Give the step parameter a type: path: string.',
+        },
+        {
+          selector: 'CallExpression > MemberExpression.callee[property.name="waitForTimeout"]',
+          message: 'Do not use a fixed wait. Use a web-first assertion: await expect(...).',
+        },
+        {
+          // The <html> element has no role. locator('html') is the only exception.
+          selector: String.raw`CallExpression[arguments.0.value!="html"] > MemberExpression.callee[property.name=/^(locator|waitForSelector|\$|\$\$|\$eval|\$\$eval)$/]`,
+          message: 'Find elements the way a user finds them: getByRole first. See docs/testing.md.',
+        },
+      ],
+    },
+  },
+  {
+    // Steps import Given, When, Then and expect from fixtures.ts. playwright-bdd loads each step
+    // file through the glob in playwright.config.ts, so a step file does not import another one.
+    files: ['e2e/features/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['@playwright/test', 'playwright-bdd'].map((name) => ({
+            name,
+            message: 'Import Given, When, Then and expect from e2e/fixtures.ts.',
+          })),
+          patterns: [
+            {
+              group: ['**/*.steps', '**/*.steps.ts'],
+              message: 'Do not import a step file. playwright-bdd loads each step file.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     // Components and services inject the browser APIs. Tests can then replace them with fakes.

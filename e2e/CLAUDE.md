@@ -24,12 +24,15 @@ e2e/
 - The step files in an `@<area>` folder apply only to the scenarios in that folder.
 - Put a new step next to its feature. Move the step to `shared.steps.ts` when a second feature
   uses it.
-- Do not import step files from a different `@` folder.
+- Do not import a step file. playwright-bdd loads each step file through the glob in
+  `playwright.config.ts`.
 - Put custom fixtures only in `fixtures.ts`.
 - Import `Given`, `When`, `Then` and `expect` from `fixtures.ts`. Do not import them from
   `@playwright/test` or `playwright-bdd`.
 - Write function-style steps. Do not write decorator steps or class steps.
 - Name the files `<area>.feature` and `<area>.steps.ts`.
+
+ESLint checks the imports in `e2e/features` and the function-style steps.
 
 ## Features
 
@@ -54,6 +57,8 @@ e2e/
 - Find elements in the order of
   [Find elements](../docs/testing.md#find-elements). An example is
   `page.getByRole('button', { name: 'Save' })`.
+- Do not use CSS selectors. `page.locator('html')` is the only exception. The `<html>` element has
+  no role. The theme steps use it to check the `dark` class.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).
 - Set the color scheme with `page.emulateMedia({ colorScheme })`. Do not rely on the operating
   system.
@@ -61,3 +66,6 @@ e2e/
   type in the step function.
 - Test user flows. Do not test details that unit or integration tests already cover.
 - Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
+
+ESLint checks the CSS selectors, the fixed waits, the Cucumber expressions and the types of the
+parameters.
