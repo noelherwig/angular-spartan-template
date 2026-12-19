@@ -22,7 +22,7 @@ describe('App routes', () => {
 });
 
 async function renderApp(url: string) {
-  const renderResult = await render(App, { providers: appConfig.providers });
-  await renderResult.navigate(url);
-  return renderResult;
+  const view = await render(App, { providers: appConfig.providers });
+  await view.navigate(url);
+  return view;
 }

@@ -7,17 +7,17 @@ of the project are in the [ADRs](./adr/README.md).
 
 ## Technology
 
-| Area              | Tool                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| Framework         | Angular: standalone components, signals, zoneless, `OnPush` as the default           |
-| Build / workspace | Angular CLI (not Nx)                                                                 |
-| UI components     | Spartan NG (brain and helm), Tailwind CSS, neutral theme                             |
-| Language          | English only, text directly in the templates, no i18n library                        |
-| Package manager   | pnpm, with the version in the `packageManager` field of `package.json`               |
-| Tests             | Vitest with jsdom (unit), Vitest browser mode (integration), Playwright BDD with axe |
-| Code quality      | ESLint, Prettier, Husky, lint-staged, commitlint                                     |
-| Repository and CI | GitHub, GitHub Actions, CodeQL, Dependabot, release-please                           |
-| Hosting           | Single-page application on GitHub Pages                                              |
+| Area              | Tool                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Framework         | Angular: standalone components, signals, zoneless, `OnPush` as the default                 |
+| Build / workspace | Angular CLI (not Nx)                                                                       |
+| UI components     | Spartan NG (brain and helm), Tailwind CSS, neutral theme                                   |
+| Language          | English only, text directly in the templates, no i18n library                              |
+| Package manager   | pnpm, with the version in the `packageManager` field of `package.json`                     |
+| Tests             | Vitest with jsdom (unit), Vitest browser mode (integration), Playwright BDD with axe       |
+| Code quality      | ESLint (also for Playwright and Testing Library), Prettier, Husky, lint-staged, commitlint |
+| Repository and CI | GitHub, GitHub Actions, CodeQL, Dependabot, release-please                                 |
+| Hosting           | Single-page application on GitHub Pages                                                    |
 
 ## Source layout
 

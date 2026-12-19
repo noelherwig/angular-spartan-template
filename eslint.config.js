@@ -8,6 +8,8 @@ const prettier = require('eslint-config-prettier');
 const vitest = require('@vitest/eslint-plugin');
 const jsdoc = require('eslint-plugin-jsdoc');
 const stylistic = require('@stylistic/eslint-plugin');
+const playwright = require('eslint-plugin-playwright');
+const testingLibrary = require('eslint-plugin-testing-library');
 const oneFunctionPerFile = require('./eslint-rules/one-function-per-file');
 const componentFolder = require('./eslint-rules/component-folder');
 const templateNoLogic = require('./eslint-rules/template-no-logic');
@@ -52,6 +54,26 @@ const BROWSER_GLOBALS = ['window', 'document', 'localStorage', 'matchMedia'].map
   name,
   message: 'Inject the browser API through DOCUMENT or an InjectionToken. See theme-tokens.ts.',
 }));
+
+/**
+ * Turns each warning of a plugin configuration into an error. A warning does not fail CI.
+ *
+ * @param {Record<string, any>} rules The rules of the plugin configuration.
+ * @returns {Record<string, any>} The same rules, with "error" in place of "warn".
+ */
+function toErrorRules(rules) {
+  return Object.fromEntries(
+    Object.entries(rules).map(([ruleName, setting]) => {
+      if (setting === 'warn') {
+        return [ruleName, 'error'];
+      }
+
+      return Array.isArray(setting) && setting[0] === 'warn'
+        ? [ruleName, ['error', ...setting.slice(1)]]
+        : [ruleName, setting];
+    }),
+  );
+}
 
 /**
  * Local rule: coverage-ignore comments are not allowed.
@@ -289,9 +311,9 @@ module.exports = defineConfig([
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
   },
   {
-    // E2E steps: function-style steps, Cucumber expressions with typed parameters, web-first
-    // assertions and user-facing locators. This block replaces the no-restricted-syntax options of
-    // the block above for e2e, so it also includes NO_PRIVATE_IDENTIFIER.
+    // E2E steps: function-style steps and Cucumber expressions with typed parameters. This block
+    // replaces the no-restricted-syntax options of the block above for e2e, so it also includes
+    // NO_PRIVATE_IDENTIFIER. eslint-plugin-playwright checks the waits and the locators.
     files: ['e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -313,16 +335,19 @@ module.exports = defineConfig([
           selector: `${BDD_STEP_CALL} > :function > Identifier.params:not([typeAnnotation])`,
           message: 'Give the step parameter a type: path: string.',
         },
-        {
-          selector: 'CallExpression > MemberExpression.callee[property.name="waitForTimeout"]',
-          message: 'Do not use a fixed wait. Use a web-first assertion: await expect(...).',
-        },
-        {
-          // The <html> element has no role. locator('html') is the only exception.
-          selector: String.raw`CallExpression[arguments.0.value!="html"] > MemberExpression.callee[property.name=/^(locator|waitForSelector|\$|\$\$|\$eval|\$\$eval)$/]`,
-          message: 'Find elements the way a user finds them: getByRole first. See docs/testing.md.',
-        },
       ],
+    },
+  },
+  {
+    // eslint-plugin-playwright finds a missing await, fixed waits and CSS locators. See ADR-0001.
+    files: ['e2e/**/*.ts'],
+    ...playwright.configs['flat/recommended'],
+    rules: {
+      ...toErrorRules(playwright.configs['flat/recommended'].rules),
+      // The <html> element has no role. locator('html') is the only exception.
+      'playwright/no-raw-locators': ['error', { allowed: ['html'] }],
+      // A step of playwright-bdd is not a test() block. This rule reports each expect in a step.
+      'playwright/no-standalone-expect': 'off',
     },
   },
   {
@@ -499,6 +524,14 @@ module.exports = defineConfig([
         { blankLine: 'always', prev: 'block-like', next: '*' },
       ],
     },
+  },
+  {
+    // eslint-plugin-testing-library checks the async queries, the screen queries and the access to
+    // DOM nodes. no-node-access reports only in files that import Testing Library, so the local
+    // selector for querySelector below stays. See ADR-0001.
+    files: ['src/**/*.spec.ts'],
+    ...testingLibrary.configs['flat/angular'],
+    rules: toErrorRules(testingLibrary.configs['flat/angular'].rules),
   },
   {
     // Unit and integration tests: arrange, act and assert blocks, one case per test.

@@ -60,6 +60,9 @@ Library and Playwright recommend the same order.
 - When a test needs a test ID, first try to make the element accessible.
 - Review checks this order. ESLint cannot check it, because a test ID is correct in some cases.
 - ESLint blocks `querySelector` and `querySelectorAll` in the unit and integration tests.
+- `eslint-plugin-testing-library` also checks the `screen` queries, the async queries and the
+  access to DOM nodes. See
+  [ADR-0001](adr/0001-use-eslint-plugins-for-playwright-and-testing-library.md).
 
 Sources: the
 [Testing Library query priority](https://testing-library.com/docs/queries/about#priority) and the

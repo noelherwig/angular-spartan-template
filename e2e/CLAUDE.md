@@ -63,11 +63,13 @@ the file names in `e2e/features`.
 - `page.locator('html')` is the only exception to the rule against CSS selectors. The `<html>`
   element has no role. The theme steps use it to check the `dark` class.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).
+- Await each Playwright action and each web-first assertion. A missing `await` makes a test flaky.
 - Set the color scheme with `page.emulateMedia({ colorScheme })`. Do not rely on the operating
   system.
 - Use Cucumber expressions (`{string}`, `{word}`, `{int}`) for parameters. Give the parameters a
   type in the step function.
 - Test user flows. Do not test details that unit or integration tests already cover.
 
-ESLint checks the CSS selectors, the fixed waits, the Cucumber expressions and the types of the
-parameters.
+ESLint checks the CSS selectors, the fixed waits, a missing `await`, the Cucumber expressions and
+the types of the parameters. `eslint-plugin-playwright` checks the Playwright calls. See
+[ADR-0001](../docs/adr/0001-use-eslint-plugins-for-playwright-and-testing-library.md).
