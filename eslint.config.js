@@ -399,6 +399,13 @@ module.exports = defineConfig([
         'error',
         NO_PRIVATE_IDENTIFIER,
         {
+          // The top-level describe has the name of the code under test, for example errorInterceptor.
+          // A nested describe names a behaviour and starts with a capital letter.
+          selector: `:matches(${DESCRIBE_CALL}) :matches(${DESCRIBE_CALL}) > Literal.arguments:first-child[value=/^[^A-Z]/]`,
+          message:
+            'Start the name of a nested describe with a capital letter: "Stored preference".',
+        },
+        {
           selector: 'MemberExpression[property.name="each"]',
           message: 'Write one test per case. Do not use it.each, test.each or describe.each.',
         },
