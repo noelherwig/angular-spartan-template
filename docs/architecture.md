@@ -129,10 +129,9 @@ loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `cor
 
 ## Browser APIs
 
-Components and services do not use `window`, `document`, `localStorage` or `matchMedia` directly.
-They inject these APIs through `DOCUMENT` or an `InjectionToken`. The theme tokens are in
-`core/theme/theme-tokens.ts`. Unit tests replace the tokens with fakes, for example
-`src/testing/fake-media-query.ts`.
+The app gets the browser APIs through `DOCUMENT` and `InjectionToken`s. The rule is in
+[code-style.md](./code-style.md#angular). The theme tokens are in `core/theme/theme-tokens.ts`.
+Unit tests replace the tokens with fakes, for example `src/testing/fake-media-query.ts`.
 
 ## Theme and styling
 
@@ -146,11 +145,11 @@ They inject these APIs through `DOCUMENT` or an `InjectionToken`. The theme toke
 
 The project has three test layers.
 
-| Layer       | File pattern               | Location                                | Runs in               | Command                 |
-| ----------- | -------------------------- | --------------------------------------- | --------------------- | ----------------------- |
-| Unit        | `*.spec.ts`                | next to the file under test             | Vitest and jsdom      | `pnpm test:unit`        |
-| Integration | `*.integration.spec.ts`    | next to the feature, page or root files | Vitest, real Chromium | `pnpm test:integration` |
-| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`                 | Playwright BDD        | `pnpm e2e`              |
+| Layer       | File pattern               | Location                                           | Runs in               | Command                 |
+| ----------- | -------------------------- | -------------------------------------------------- | --------------------- | ----------------------- |
+| Unit        | `*.spec.ts`                | next to the file under test                        | Vitest and jsdom      | `pnpm test:unit`        |
+| Integration | `*.integration.spec.ts`    | next to the feature, page, component or root files | Vitest, real Chromium | `pnpm test:integration` |
+| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`                            | Playwright BDD        | `pnpm e2e`              |
 
 ### Integration tests
 
@@ -158,12 +157,13 @@ Integration tests are in `src/`, next to the code that they test. There is no se
 The `integration` configuration of the `test` target in `angular.json` runs each
 `**/*.integration.spec.ts` file in Chromium. The unit run does not include these files.
 
-| Scope                                           | File                                                 |
-| ----------------------------------------------- | ---------------------------------------------------- |
-| The full app (shell, routing, not-found, theme) | `src/app/app.integration.spec.ts`                    |
-| One feature                                     | `src/app/features/<name>/<name>.integration.spec.ts` |
-| One page that shows more than one feature       | `src/app/pages/<page>/<page>.integration.spec.ts`    |
-| A `core` area that needs a real browser         | `src/app/core/<area>/<area>.integration.spec.ts`     |
+| Scope                                                                | File                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The full app (shell, routing, not-found, theme)                      | `src/app/app.integration.spec.ts`                                    |
+| One feature                                                          | `src/app/features/<name>/<name>.integration.spec.ts`                 |
+| One page that shows more than one feature                            | `src/app/pages/<page>/<page>.integration.spec.ts`                    |
+| A `core` area that needs a real browser                              | `src/app/core/<area>/<area>.integration.spec.ts`                     |
+| A component that needs a real browser, for example a Spartan overlay | `<component>/<component>.integration.spec.ts`, next to the component |
 
 Render the app with the real providers from `appConfig`. An example is `renderApp` in
 `app.integration.spec.ts`.
@@ -172,9 +172,11 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 
 - `pnpm e2e` runs `bddgen` and then `playwright test`.
 - `bddgen` writes the generated specs to `.features-gen/`. Git ignores this folder.
-- `pnpm e2e:check` checks the feature files and the unused steps. CI runs it in the quality job.
+- `pnpm e2e:check` checks the feature files and the unused steps. It does not run the scenarios.
+  CI runs it in the quality job.
 - The tests run against the production build. The build uses the base href `/pages/`.
-- `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html` with status 404.
+- `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html`
+  with status 404.
 - Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
 - The e2e rules are in [`e2e/CLAUDE.md`](../e2e/CLAUDE.md).
 
