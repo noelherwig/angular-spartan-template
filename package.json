@@ -24,6 +24,7 @@
     "test:coverage": "ng test --watch=false --coverage && ng test --configuration integration --watch=false --coverage && node scripts/coverage-merge.mjs",
     "e2e": "bddgen && playwright test",
     "e2e:ui": "bddgen && playwright test --ui",
+    "e2e:check": "node scripts/check-features.mjs && node scripts/check-unused-steps.mjs",
     "adr:new": "node scripts/new-doc.mjs adr",
     "rfc:new": "node scripts/new-doc.mjs rfc",
     "adr:check": "node scripts/check-adr-status.mjs",

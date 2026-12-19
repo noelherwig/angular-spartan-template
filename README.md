@@ -51,6 +51,7 @@ pnpm start                     # http://localhost:4200
 | `pnpm test:integration`               | Runs the integration tests (real Chromium)                  |
 | `pnpm test:coverage`                  | Runs both layers and makes one coverage report              |
 | `pnpm e2e`                            | Runs the Gherkin e2e scenarios with axe                     |
+| `pnpm e2e:check`                      | Checks the feature files and the unused e2e steps           |
 | `pnpm ng g @spartan-ng/cli:ui <name>` | Adds a Spartan component                                    |
 | `pnpm adr:new "Title"`                | Makes a new architecture decision record                    |
 | `pnpm rfc:new "Title"`                | Makes a new request for comments                            |
