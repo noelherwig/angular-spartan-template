@@ -23,6 +23,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 | A type that belongs to one function | The file of that function                      |
 | A type that several files share     | A type file: `theme-preference.ts`             |
 | A shared constant                   | `<noun>.ts`                                    |
+| A constant that only one file uses  | Private in that file                           |
 | A component                         | Its own folder: `shell/shell.ts`               |
 | A service or a directive            | Its own file. It is not a plain function file. |
 
@@ -31,6 +32,8 @@ This file contains the rules for the code in `src/`. The process rules are in
 - A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
 - A type file with related types has the name of their common topic: `delivery.ts`.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
+- A constant file can also export the type that comes from the constant: `status.ts` exports
+  `STATUS` and `Status`.
 - Do not write barrel files (`index.ts`, `export … from`).
 
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
