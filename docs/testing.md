@@ -13,17 +13,19 @@ layers is in [architecture.md](architecture.md#tests). The e2e rules are in
 
 ## Tests
 
-| Layer       | Use it for                                                    |
-| ----------- | ------------------------------------------------------------- |
-| Unit        | Logic, services and simple components, with fake dependencies |
-| Integration | A full feature: real providers, router and Spartan overlays   |
-| E2E         | User flows in the built app (Gherkin), accessibility          |
+| Layer       | Use it for                                                          |
+| ----------- | ------------------------------------------------------------------- |
+| Unit        | Logic, services and simple components, with fake dependencies       |
+| Integration | A full feature or page: real providers, router and Spartan overlays |
+| E2E         | User flows in the built app (Gherkin), accessibility                |
 
 The file patterns, the locations and the commands of the layers are in
 [architecture.md](architecture.md#tests).
 
 - Put each test in the cheapest layer that can prove the behaviour.
 - Do not test the same behaviour in two layers.
+- A page spec tests the heading of the page. It checks one visible sign of each feature
+  component. It does not test the behaviour of a feature. The spec of the feature tests that.
 - Name a test double after its role. A fake gives working behaviour or fixed values:
   `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
 - Find elements in the order of [Find elements](#find-elements). Do not use CSS selectors.

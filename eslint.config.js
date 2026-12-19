@@ -111,6 +111,8 @@ module.exports = defineConfig([
       'import/resolver': { typescript: { project: './tsconfig.json' } },
       'boundaries/elements': [
         { type: 'core', pattern: 'src/app/core' },
+        // One element for each page: the route targets.
+        { type: 'page', pattern: 'src/app/pages/*' },
         { type: 'feature', pattern: 'src/app/features/*' },
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
@@ -130,7 +132,7 @@ module.exports = defineConfig([
           policies: [
             {
               from: { file: { categories: 'root' } },
-              allow: { to: { element: { types: ['core', 'feature', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['page', 'core', 'feature', 'shared', 'ui'] } } },
             },
             {
               from: { file: { categories: 'root' } },
@@ -139,6 +141,11 @@ module.exports = defineConfig([
             {
               from: { element: { type: 'core' } },
               allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+            },
+            {
+              // A page does not import a different page.
+              from: { element: { type: 'page' } },
+              allow: { to: { element: { types: ['feature', 'core', 'shared', 'ui'] } } },
             },
             {
               from: { element: { type: 'feature' } },
@@ -238,6 +245,47 @@ module.exports = defineConfig([
     // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
     files: ['src/**/*.ts', 'e2e/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
+    // A page is thin: it does not inject, store or load data. A feature owns that.
+    files: ['src/app/pages/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@angular/core',
+              importNames: ['inject', 'signal', 'computed', 'linkedSignal', 'resource', 'effect'],
+              message: 'A page has no state. Put the state in a feature component.',
+            },
+            {
+              name: '@angular/core/rxjs-interop',
+              message: 'A page has no state. Put the state in a feature component.',
+            },
+            {
+              name: '@angular/common/http',
+              message: 'A page does not load data. Put the request in a feature.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The top-level routes load only pages. \x2F is a slash in the selector regex.
+    files: ['src/app/app.routes.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector: String.raw`ImportExpression > Literal[value!=/^(\.\x2F|@)pages\x2F/]`,
+          message: 'The top-level routes load only pages from src/app/pages.',
+        },
+      ],
+    },
   },
   {
     // One function per file, named after the file, with its own spec file. No barrel files.
