@@ -28,6 +28,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
+          # The job installs no packages. Without this option, setup-node looks for pnpm.
+          package-manager-cache: false
       # The description goes into an environment variable. The shell does not run its text.
       - run: node scripts/check-linked-issue.mjs
         env:
@@ -45,6 +47,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
+          # The job installs no packages. Without this option, setup-node looks for pnpm.
+          package-manager-cache: false
       - run: node scripts/check-dependency-adr.mjs "origin/$BASE_BRANCH"
         env:
           BASE_BRANCH: ${{ github.base_ref }}

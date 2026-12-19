@@ -55,6 +55,25 @@ describe('findLinkedIssueProblem', () => {
       assert.match(problem, /Closes #<issue>/);
     });
 
+    it('should report a linked issue in an HTML comment without an end', () => {
+      const pullRequest = { ...HUMAN_PULL_REQUEST, description: '## Change\n\n<!-- Closes #28' };
+
+      const problem = findLinkedIssueProblem(pullRequest);
+
+      assert.match(problem, /Closes #<issue>/);
+    });
+
+    it('should accept a linked issue after an HTML comment', () => {
+      const pullRequest = {
+        ...HUMAN_PULL_REQUEST,
+        description: '<!-- Write what this pull request changes. -->\n\nCloses #28',
+      };
+
+      const problem = findLinkedIssueProblem(pullRequest);
+
+      assert.equal(problem, undefined);
+    });
+
     it('should report an empty description', () => {
       const pullRequest = { ...HUMAN_PULL_REQUEST, description: '' };
 
