@@ -6,4 +6,4 @@ components.
 ESLint checks these rules:
 
 - `shared` can import from `shared` and `libs/ui`.
-- `shared` cannot import from `core` or `features`.
+- `shared` cannot import from `core`, `features` or `pages`.
