@@ -38,8 +38,9 @@ This file contains the rules for the code in `src/`. The process rules are in
 - Do not write barrel files (`index.ts`, `export … from`).
 
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
-the barrel files. The coverage check finds a type file from its content, not from its name. Review
-checks the names of the type files, and if a function or a type is shared.
+the barrel files. ESLint also blocks a type suffix such as `.types.ts` in a file name. The coverage
+check finds a type file from its content, not from its name. Review checks the names of the type
+files, and if a function or a type is shared.
 
 ### Placement of components
 
@@ -150,6 +151,8 @@ for example a comparison.
 - Name files with the Angular style guide: `home.ts`, not `home.component.ts`.
 - Name a service after its task, without a type suffix: `theme-settings.ts` exports
   `ThemeSettings`. Do not write `theme.service.ts` or `ThemeService`.
+- Do not end a class name with `Service`, `Component` or `Directive`: `Shell`, not
+  `ShellComponent`.
 - Mark a service with `@Service()`. Do not use `@Injectable({ providedIn: 'root' })`.
 - Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
   services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
@@ -157,8 +160,9 @@ for example a comparison.
 - Write all text in English, directly in the templates.
 
 ESLint (`angular-eslint`) checks the standalone components, the signals, `inject()`,
-`changeDetection`, the control flow, the self-closing tags, `@Service()` and the use of `document`.
-Review checks the other rules.
+`changeDetection`, the control flow, the self-closing tags and `@Service()`. ESLint also checks the
+type suffixes in the file names and the class names, and the direct use of the browser APIs. Review
+checks the other rules.
 
 ## Spartan and styling
 
@@ -166,7 +170,8 @@ Review checks the other rules.
 - Use a Spartan component when one exists. Write your own markup only when no component exists.
 - Add a Spartan component with `pnpm ng g @spartan-ng/cli:ui <name>`. Do not copy code from the
   Spartan documentation.
-- Import a helm component as `@spartan-ng/helm/<name>`.
+- Import a helm component as `@spartan-ng/helm/<name>`. ESLint blocks an import path into
+  `libs/ui`.
 - Use semantic tokens such as `bg-background` and `text-muted-foreground`.
 - Do not use raw colors. Do not write `dark:` overrides.
 - Change the theme variables in `src/styles.css`.

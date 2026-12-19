@@ -15,6 +15,15 @@ const templateNoLogic = require('./eslint-rules/template-no-logic');
 /** Matches describe(), describe.only() and describe.skip() calls in test files. */
 const DESCRIBE_CALL = '[callee.name="describe"], [callee.object.name="describe"]';
 
+/** Matches a vi.fn() or vi.spyOn() call. */
+const VI_DOUBLE_CALL = '[callee.object.name="vi"][callee.property.name=/^(fn|spyOn)$/]';
+
+/** Matches a variable name that does not tell the role: a fake, a spy or a mock. */
+const TEST_DOUBLE_WITHOUT_ROLE = '[id.type="Identifier"][id.name!=/^fake|(Spy|Mock)$/]';
+
+const TEST_DOUBLE_MESSAGE =
+  'Name a test double after its role: fakeStorage, consoleErrorSpy or saveMock.';
+
 /**
  * Blocks JavaScript private members (`#name`). The project uses the TypeScript `private` keyword.
  * Each block that sets `no-restricted-syntax` must include this entry, because ESLint replaces
@@ -24,6 +33,22 @@ const NO_PRIVATE_IDENTIFIER = {
   selector: 'PrivateIdentifier',
   message: 'Write a `private` member, not a `#` member.',
 };
+
+/**
+ * Blocks an import path into libs/ui. The app imports a helm component as @spartan-ng/helm/<name>.
+ * Each block that sets `no-restricted-imports` must include this entry, because ESLint replaces
+ * the options of a rule and does not merge them.
+ */
+const NO_LIBS_UI_PATH = {
+  group: ['**/libs/ui/**'],
+  message: 'Import a helm component as @spartan-ng/helm/<name>.',
+};
+
+/** The browser APIs that components and services get through DOCUMENT or an InjectionToken. */
+const BROWSER_GLOBALS = ['window', 'document', 'localStorage', 'matchMedia'].map((name) => ({
+  name,
+  message: 'Inject the browser API through DOCUMENT or an InjectionToken. See theme-tokens.ts.',
+}));
 
 /**
  * Local rule: coverage-ignore comments are not allowed.
@@ -234,6 +259,12 @@ module.exports = defineConfig([
           custom: { regex: '\\$$', match: false },
         },
         {
+          // A class name tells the task, not the Angular type: ThemeSettings, not ThemeService.
+          selector: 'class',
+          format: null,
+          custom: { regex: '(Service|Component|Directive)$', match: false },
+        },
+        {
           // Angular's ErrorHandler interface requires the name handleError.
           selector: 'classMethod',
           filter: { regex: '^handleError$', match: true },
@@ -253,6 +284,17 @@ module.exports = defineConfig([
     // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
     files: ['src/**/*.ts', 'e2e/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
+    // Components and services inject the browser APIs. Tests can then replace them with fakes.
+    files: ['src/app/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: { 'no-restricted-globals': ['error', ...BROWSER_GLOBALS] },
+  },
+  {
+    // The app imports a helm component through its path alias, not through a path into libs/ui.
+    files: ['src/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_LIBS_UI_PATH] }] },
   },
   {
     // A page is thin: it does not inject, store or load data. A feature owns that.
@@ -277,6 +319,7 @@ module.exports = defineConfig([
               message: 'A page does not load data. Put the request in a feature.',
             },
           ],
+          patterns: [NO_LIBS_UI_PATH],
         },
       ],
     },
@@ -455,8 +498,47 @@ module.exports = defineConfig([
           selector: `Program > ExpressionStatement:has(> CallExpression.expression:matches(${DESCRIBE_CALL})) ~ VariableDeclaration`,
           message: 'Put shared constants at the top of the file, before the describe blocks.',
         },
+        {
+          // A test double that vi.fn() or vi.spyOn() makes, also with a chained call such as
+          // .mockImplementation().
+          selector: `VariableDeclarator${TEST_DOUBLE_WITHOUT_ROLE} > CallExpression.init${VI_DOUBLE_CALL}`,
+          message: TEST_DOUBLE_MESSAGE,
+        },
+        {
+          selector: `VariableDeclarator${TEST_DOUBLE_WITHOUT_ROLE} > CallExpression.init > MemberExpression.callee > CallExpression.object${VI_DOUBLE_CALL}`,
+          message: TEST_DOUBLE_MESSAGE,
+        },
+        {
+          selector:
+            'CallExpression > MemberExpression.callee[property.name=/^(mockRestore|restoreAllMocks)$/]',
+          message: 'Do not restore spies. Vitest restores each spy after each test.',
+        },
+        {
+          selector:
+            'CallExpression > MemberExpression.callee[property.name=/^querySelector(All)?$/]',
+          message: 'Find elements the way a user finds them: getByRole first. See docs/testing.md.',
+        },
       ],
       'no-warning-comments': ['error', { terms: ['arrange', 'act', 'assert'], location: 'start' }],
+    },
+  },
+  {
+    // A file name tells the task, without an Angular type or a type suffix: theme-settings.ts, not
+    // theme.service.ts or theme.types.ts. This block comes last. No other block replaces it.
+    files: [
+      'src/app/**/*.{component,service,directive,types,model,interface}.ts',
+      'src/app/**/*.{component,service,directive,types,model,interface}.{spec,integration.spec}.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector: 'Program',
+          message:
+            'Remove the type suffix from the file name. Name the file after its task: theme-settings.ts.',
+        },
+      ],
     },
   },
 ]);

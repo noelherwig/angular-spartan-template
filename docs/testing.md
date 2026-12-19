@@ -34,7 +34,8 @@ The file patterns, the locations and the commands of the layers are in
 - A page spec tests the heading of the page. It checks one visible sign of each feature
   component. It does not test the behaviour of a feature. The spec of the feature tests that.
 - Name a test double after its role. A fake gives working behaviour or fixed values:
-  `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`.
+  `fakeStorage`. A spy or a mock checks calls: `consoleErrorSpy`. ESLint checks the names of the
+  `vi.fn()` and `vi.spyOn()` doubles.
 - Find elements in the order of [Find elements](#find-elements). Do not use CSS selectors.
 - Follow the e2e rules in [e2e/CLAUDE.md](../e2e/CLAUDE.md).
 
@@ -58,6 +59,7 @@ Library and Playwright recommend the same order.
   accessible.
 - When a test needs a test ID, first try to make the element accessible.
 - Review checks this order. ESLint cannot check it, because a test ID is correct in some cases.
+- ESLint blocks `querySelector` and `querySelectorAll` in the unit and integration tests.
 
 Sources: the
 [Testing Library query priority](https://testing-library.com/docs/queries/about#priority) and the
@@ -107,7 +109,7 @@ it('should apply and store an explicit preference', () => {
 ```
 
 ESLint checks the test names, the capital letter of a nested `describe`, `.each`, the block labels, the empty lines around tests and before
-the assert block, and the order in the file. Review checks the empty line between arrange and act.
+the assert block, the restore of spies and the order in the file. Review checks the empty line between arrange and act.
 
 ## Coverage
 
