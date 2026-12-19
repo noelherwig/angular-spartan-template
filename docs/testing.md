@@ -23,7 +23,14 @@ The file patterns, the locations and the commands of the layers are in
 [architecture.md](architecture.md#tests).
 
 - Put each test in the cheapest layer that can prove the behaviour.
-- Do not test the same behaviour in two layers.
+- Do not test the same behaviour in the unit layer and the integration layer.
+- The e2e scenarios come from the acceptance criteria of the issue. See
+  [Planning](../CONTRIBUTING.md#planning). A scenario can test a flow that a unit or integration
+  test also tests.
+- Test only the main flow of an acceptance criterion in an e2e scenario.
+- Test the edge cases and the branches in the unit or integration layer.
+- Do not remove a unit or integration test because an e2e scenario tests the same flow. The
+  coverage counts only the unit and integration layers.
 - A page spec tests the heading of the page. It checks one visible sign of each feature
   component. It does not test the behaviour of a feature. The spec of the feature tests that.
 - Name a test double after its role. A fake gives working behaviour or fixed values:
