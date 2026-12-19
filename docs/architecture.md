@@ -1,8 +1,9 @@
 # Architecture
 
 This page describes the structure of the app and the tools around it. It shows the current state.
-The code and test rules are in [CONTRIBUTING.md](../CONTRIBUTING.md). The decisions of the project
-are in the [ADRs](./adr/README.md).
+The workflow is in [CONTRIBUTING.md](../CONTRIBUTING.md). The code rules are in
+[code-style.md](./code-style.md). The test rules are in [testing.md](./testing.md). The decisions
+of the project are in the [ADRs](./adr/README.md).
 
 ## Technology
 
@@ -32,13 +33,14 @@ src/
 │   │   ├── app-info.ts        app name and similar constants
 │   │   ├── error-handling/    GlobalErrorHandler
 │   │   ├── http/              HTTP interceptors (errorInterceptor)
-│   │   ├── not-found/         page for the wildcard route (NotFound)
 │   │   ├── shell/             Shell component (header, skip link, <router-outlet>)
 │   │   └── theme/             ThemeSettings, browser API tokens, theme types
 │   │       └── theme-toggle/  ThemeToggle component
 │   ├── shared/                reusable code without business logic
-│   └── features/
-│       └── home/              one folder for each lazy-loaded feature (Home)
+│   ├── pages/                 one folder for each route target
+│   │   ├── home/              temporary home page (Home)
+│   │   └── not-found/         page for the wildcard route (NotFound)
+│   └── features/              domain code: one folder for each area
 └── testing/                   test setup and test helpers
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 e2e/                           Playwright BDD features and steps
@@ -52,16 +54,20 @@ docs/                          architecture, ADRs and RFCs
 ESLint (`eslint-plugin-boundaries`) checks these rules. `pnpm lint` shows each violation as an
 error.
 
-| Code                                                    | Can import                                  |
-| ------------------------------------------------------- | ------------------------------------------- |
-| Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                    |
-| `core`                                                  | `core`, `shared`, `libs/ui`                 |
-| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui` |
-| `shared`                                                | `shared`, `libs/ui`                         |
-| `*.spec.ts`                                             | the code above, and `src/testing`           |
+| Code                                                    | Can import                                              |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| Root files (`app.ts`, `app.config.ts`, `app.routes.ts`) | all code                                                |
+| `pages/<page>`                                          | its own folder, `features`, `core`, `shared`, `libs/ui` |
+| `core`                                                  | `core`, `shared`, `libs/ui`                             |
+| `features/<name>`                                       | its own folder, `core`, `shared`, `libs/ui`             |
+| `shared`                                                | `shared`, `libs/ui`                                     |
+| `*.spec.ts`                                             | the code above, and `src/testing`                       |
 
 ```
-          root (app.ts, app.config.ts, app.routes.ts)
+          root (app.ts, app.config.ts, app.routes.ts) ──► each layer below
+             │
+             ▼
+           pages
              │
      ┌───────┼──────────────┐
      ▼       ▼              ▼
@@ -70,16 +76,29 @@ error.
      └───────────────────┴───────────┘
 ```
 
+Each layer imports only from the layers below it. The root files can import each layer.
+
+- A page is thin: layout, heading and feature components. The domain state and logic stay in
+  the feature.
+- A page does not import from a different page.
+- A page does not inject, store or load data. ESLint (`no-restricted-imports`) checks this.
+- `app.routes.ts` loads only pages. ESLint (`no-restricted-syntax`) checks this.
 - A feature does not import from a different feature. When two features use the same code, move
   that code to `shared` or `core`.
+- When two pages use the same domain component, keep it in its feature. Do not put shared code
+  directly in `pages/` or `features/`. ESLint reads each folder there as a page or a feature.
 - Code without business logic goes to `shared`. App-wide code and singletons go to `core`.
-- Use the path aliases `@core/*`, `@shared/*`, `@features/*` and `@testing/*`.
+- Use the path aliases `@pages/*`, `@features/*`, `@core/*`, `@shared/*` and `@testing/*`.
 
 ### Where code goes
 
 | Code                                                     | Location                                               |
 | -------------------------------------------------------- | ------------------------------------------------------ |
-| A page or a flow that the user opens through a route     | `features/<name>/`                                     |
+| A thin page: a component that a route loads              | `pages/<page>/`                                        |
+| A tab or a sub-page of a page                            | A subfolder in the folder of that page                 |
+| A component with domain state or domain logic            | `features/<name>/<component>/`                         |
+| A child component that only one component uses           | The folder of that component                           |
+| A domain service, a domain type, a domain function       | `features/<name>/`                                     |
 | A singleton service, an interceptor, an error handler    | `core/`                                                |
 | The layout of the app                                    | `core/`                                                |
 | A pipe, a directive, a utility, a wrapper around Spartan | `shared/`                                              |
@@ -96,14 +115,16 @@ error.
 - `provideHttpClient(withInterceptors([errorInterceptor]))`
 - `provideSpartanHlm()`
 
-`app.routes.ts` loads each page lazily with `loadComponent`. The wildcard route `**` loads
-`core/not-found`. Each route sets its own `title` from `APP_NAME` in `core/app-info.ts`.
+`app.routes.ts` loads each page in `pages/` lazily with `loadComponent`. The wildcard route `**`
+loads `pages/not-found`. Each route sets its own `title` from `APP_NAME` in `core/app-info.ts`.
 
-### Add a feature
+### Add a page
 
-1. Make the folder `src/app/features/<name>/` with the component, its template and its spec file.
-2. Add a lazy route in `app.routes.ts`.
-3. Add tests in the correct layer. Add a Gherkin feature in `e2e/features/@<name>/` for the user
+1. Make the folder `src/app/pages/<page>/` with the component, its template and its spec file.
+2. Put the domain code in `src/app/features/<name>/`.
+3. Add a lazy route in `app.routes.ts`.
+4. When the page has child routes, for example tabs, add `<page>-routes.ts` in the page folder.
+5. Add tests in the correct layer. Add a Gherkin feature in `e2e/features/@<name>/` for the user
    flow.
 
 ## Browser APIs
@@ -125,11 +146,11 @@ They inject these APIs through `DOCUMENT` or an `InjectionToken`. The theme toke
 
 The project has three test layers.
 
-| Layer       | File pattern               | Location                          | Runs in               | Command                 |
-| ----------- | -------------------------- | --------------------------------- | --------------------- | ----------------------- |
-| Unit        | `*.spec.ts`                | next to the file under test       | Vitest and jsdom      | `pnpm test:unit`        |
-| Integration | `*.integration.spec.ts`    | next to the feature or root files | Vitest, real Chromium | `pnpm test:integration` |
-| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`           | Playwright BDD        | `pnpm e2e`              |
+| Layer       | File pattern               | Location                                | Runs in               | Command                 |
+| ----------- | -------------------------- | --------------------------------------- | --------------------- | ----------------------- |
+| Unit        | `*.spec.ts`                | next to the file under test             | Vitest and jsdom      | `pnpm test:unit`        |
+| Integration | `*.integration.spec.ts`    | next to the feature, page or root files | Vitest, real Chromium | `pnpm test:integration` |
+| E2E         | `*.feature` + `*.steps.ts` | `e2e/features/@<area>/`                 | Playwright BDD        | `pnpm e2e`              |
 
 ### Integration tests
 
@@ -141,6 +162,7 @@ The `integration` configuration of the `test` target in `angular.json` runs each
 | ----------------------------------------------- | ---------------------------------------------------- |
 | The full app (shell, routing, not-found, theme) | `src/app/app.integration.spec.ts`                    |
 | One feature                                     | `src/app/features/<name>/<name>.integration.spec.ts` |
+| One page that shows more than one feature       | `src/app/pages/<page>/<page>.integration.spec.ts`    |
 | A `core` area that needs a real browser         | `src/app/core/<area>/<area>.integration.spec.ts`     |
 
 Render the app with the real providers from `appConfig`. An example is `renderApp` in
@@ -163,7 +185,7 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 - `scripts/coverage-merge.mjs` merges the two layers into one report.
 - The script fails when the coverage is below 100%.
 - The script also fails when a file in `src/app` is not loaded by a test.
-- The coverage rule is in [CONTRIBUTING.md](../CONTRIBUTING.md#coverage).
+- The coverage rule is in [testing.md](./testing.md#coverage).
 
 ## Git hooks
 

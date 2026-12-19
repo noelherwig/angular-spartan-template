@@ -10,6 +10,7 @@ const jsdoc = require('eslint-plugin-jsdoc');
 const stylistic = require('@stylistic/eslint-plugin');
 const oneFunctionPerFile = require('./eslint-rules/one-function-per-file');
 const componentFolder = require('./eslint-rules/component-folder');
+const templateNoLogic = require('./eslint-rules/template-no-logic');
 
 /** Matches describe(), describe.only() and describe.skip() calls in test files. */
 const DESCRIBE_CALL = '[callee.name="describe"], [callee.object.name="describe"]';
@@ -110,6 +111,8 @@ module.exports = defineConfig([
       'import/resolver': { typescript: { project: './tsconfig.json' } },
       'boundaries/elements': [
         { type: 'core', pattern: 'src/app/core' },
+        // One element for each page: the route targets.
+        { type: 'page', pattern: 'src/app/pages/*' },
         { type: 'feature', pattern: 'src/app/features/*' },
         { type: 'shared', pattern: 'src/app/shared' },
         { type: 'testing', pattern: 'src/testing' },
@@ -129,7 +132,7 @@ module.exports = defineConfig([
           policies: [
             {
               from: { file: { categories: 'root' } },
-              allow: { to: { element: { types: ['core', 'feature', 'shared', 'ui'] } } },
+              allow: { to: { element: { types: ['page', 'core', 'feature', 'shared', 'ui'] } } },
             },
             {
               from: { file: { categories: 'root' } },
@@ -138,6 +141,11 @@ module.exports = defineConfig([
             {
               from: { element: { type: 'core' } },
               allow: { to: { element: { types: ['core', 'shared', 'ui'] } } },
+            },
+            {
+              // A page does not import a different page.
+              from: { element: { type: 'page' } },
+              allow: { to: { element: { types: ['feature', 'core', 'shared', 'ui'] } } },
             },
             {
               from: { element: { type: 'feature' } },
@@ -201,13 +209,13 @@ module.exports = defineConfig([
       '@typescript-eslint/naming-convention': [
         'error',
         {
-          // Generic names, and event names such as onClick or handleSave. A name tells the result of
-          // the code, not the event.
+          // Generic names, event names such as onClick or handleSave, and a $ suffix. A name tells
+          // the result of the code, not the event or the type.
           selector: ['variable', 'parameter', 'classProperty', 'function', 'classMethod'],
           format: null,
           custom: {
             regex:
-              '^((result|results|data|value|values|item|items|temp|tmp|obj|res|ret|val|info|flag|isValid|[a-z])|(on|handle)[A-Z]\\w*)$',
+              '^((result|results|data|value|values|item|items|temp|tmp|obj|res|ret|val|info|flag|isValid|[a-z])|(on|handle)[A-Z]\\w*|.+\\$)$',
             match: false,
           },
         },
@@ -217,6 +225,13 @@ module.exports = defineConfig([
           format: ['PascalCase'],
           prefix: ['is', 'has', 'should', 'can'],
           leadingUnderscore: 'allow',
+          custom: { regex: '\\$$', match: false },
+        },
+        {
+          // No $ suffix, also not for an observable. The name says what the code gives.
+          selector: ['objectLiteralProperty', 'typeProperty'],
+          format: null,
+          custom: { regex: '\\$$', match: false },
         },
         {
           // Angular's ErrorHandler interface requires the name handleError.
@@ -225,10 +240,11 @@ module.exports = defineConfig([
           format: null,
         },
         {
-          // Destructured names come from the API that gives them.
+          // Destructured names come from the API that gives them. They also get no $ suffix.
           selector: ['variable', 'parameter'],
           modifiers: ['destructured'],
           format: null,
+          custom: { regex: '\\$$', match: false },
         },
       ],
     },
@@ -237,6 +253,47 @@ module.exports = defineConfig([
     // Private members use the TypeScript `private` keyword. This does not apply to libs/ui.
     files: ['src/**/*.ts', 'e2e/**/*.ts'],
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
+  },
+  {
+    // A page is thin: it does not inject, store or load data. A feature owns that.
+    files: ['src/app/pages/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@angular/core',
+              importNames: ['inject', 'signal', 'computed', 'linkedSignal', 'resource', 'effect'],
+              message: 'A page has no state. Put the state in a feature component.',
+            },
+            {
+              name: '@angular/core/rxjs-interop',
+              message: 'A page has no state. Put the state in a feature component.',
+            },
+            {
+              name: '@angular/common/http',
+              message: 'A page does not load data. Put the request in a feature.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The top-level routes load only pages. \x2F is a slash in the selector regex.
+    files: ['src/app/app.routes.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector: String.raw`ImportExpression > Literal[value!=/^(\.\x2F|@)pages\x2F/]`,
+          message: 'The top-level routes load only pages from src/app/pages.',
+        },
+      ],
+    },
   },
   {
     // One function per file, named after the file, with its own spec file. No barrel files.
@@ -301,11 +358,14 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    plugins: { local: { rules: { 'template-no-logic': templateNoLogic } } },
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
       '@angular-eslint/template/no-any': 'error',
       '@angular-eslint/template/no-non-null-assertion': 'error',
+      // A template reads signals. Logic goes to a computed signal in the component.
+      'local/template-no-logic': 'error',
     },
   },
   {
@@ -359,6 +419,13 @@ module.exports = defineConfig([
       'no-restricted-syntax': [
         'error',
         NO_PRIVATE_IDENTIFIER,
+        {
+          // The top-level describe has the name of the code under test, for example errorInterceptor.
+          // A nested describe names a behaviour and starts with a capital letter.
+          selector: `:matches(${DESCRIBE_CALL}) :matches(${DESCRIBE_CALL}) > Literal.arguments:first-child[value=/^[^A-Z]/]`,
+          message:
+            'Start the name of a nested describe with a capital letter: "Stored preference".',
+        },
         {
           selector: 'MemberExpression[property.name="each"]',
           message: 'Write one test per case. Do not use it.each, test.each or describe.each.',
