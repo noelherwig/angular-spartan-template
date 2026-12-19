@@ -18,4 +18,7 @@ This folder holds the architecture decisions of the project. Each decision is on
 ## Index
 
 <!-- adr-index:start -->
+
+- [ADR-0001](./0001-use-eslint-plugins-for-playwright-and-testing-library.md): Use ESLint plugins for Playwright and Testing Library
+
 <!-- adr-index:end -->
