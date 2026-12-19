@@ -6,6 +6,9 @@ runs the scenarios. Do not write plain Playwright specs.
 `pnpm e2e` runs `bddgen` and then `playwright test`. `bddgen` writes the generated specs to
 `.features-gen/`. Git ignores this folder.
 
+`pnpm e2e:check` checks the feature files and the unused steps. It does not run the scenarios. CI
+runs it.
+
 ## Layout
 
 ```
@@ -32,7 +35,8 @@ e2e/
 - Write function-style steps. Do not write decorator steps or class steps.
 - Name the files `<area>.feature` and `<area>.steps.ts`.
 
-ESLint checks the imports in `e2e/features` and the function-style steps.
+ESLint checks the imports in `e2e/features` and the function-style steps. `pnpm e2e:check` checks
+the file names in `e2e/features`.
 
 ## Features
 
@@ -47,10 +51,12 @@ ESLint checks the imports in `e2e/features` and the function-style steps.
 - Use an existing step before you add a new step. Look in `shared.steps.ts` and in the steps of
   the feature first.
 - The Cucumber VS Code extension completes step text and shows undefined steps.
-- End each scenario that opens a page or a new UI state with
-  `Then the page has no accessibility violations`. This step runs axe. It fails on serious or
-  critical WCAG 2.1 AA violations.
+- End each scenario with `Then the page has no accessibility violations`. Each scenario opens a
+  page. This step runs axe. It fails on serious or critical WCAG 2.1 AA violations.
 - Make each scenario independent. Do not share state between scenarios. Do not rely on the order.
+
+`pnpm e2e:check` checks the first step and the last step of each scenario. It also checks
+`Scenario Outline` and `Examples`, and it fails on a step that no scenario uses.
 
 ## Steps
 

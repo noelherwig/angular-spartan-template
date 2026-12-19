@@ -45,7 +45,7 @@ src/
 libs/ui/                       generated Spartan helm components (@spartan-ng/helm/<name>)
 e2e/                           Playwright BDD features and steps
 eslint-rules/                  local ESLint rules
-scripts/                       repository scripts (coverage, Pages base href, e2e server, ADR and RFC files, ADR check)
+scripts/                       repository scripts (coverage, Pages base href, e2e server, e2e checks, ADR and RFC files, ADR check)
 docs/                          architecture, ADRs and RFCs
 ```
 
@@ -172,6 +172,7 @@ Render the app with the real providers from `appConfig`. An example is `renderAp
 
 - `pnpm e2e` runs `bddgen` and then `playwright test`.
 - `bddgen` writes the generated specs to `.features-gen/`. Git ignores this folder.
+- `pnpm e2e:check` checks the feature files and the unused steps. CI runs it in the quality job.
 - The tests run against the production build. The build uses the base href `/pages/`.
 - `scripts/serve-pages.mjs` serves the build like GitHub Pages. An unknown URL gives `index.html` with status 404.
 - Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
