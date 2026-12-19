@@ -156,6 +156,10 @@ for example a comparison.
   `core/theme/theme-tokens.ts`.
 - Write all text in English, directly in the templates.
 
+ESLint (`angular-eslint`) checks the standalone components, the signals, `inject()`,
+`changeDetection`, the control flow, the self-closing tags, `@Service()` and the use of `document`.
+Review checks the other rules.
+
 ## Spartan and styling
 
 - Before you write UI, search the Spartan MCP server and `.claude/skills/spartan`.
@@ -239,8 +243,9 @@ ESLint (`eslint-plugin-jsdoc`) checks this. The fixer of ESLint does not add emp
 
 ## Prohibited code
 
-- Do not use `any`.
-- Do not use non-null assertions in app code.
+- Do not use `any`. ESLint checks this in the TypeScript code and in the templates.
+- Do not use non-null assertions in app code. ESLint checks this in the TypeScript code and in the
+  templates.
 - Do not write `#` private members. Use the TypeScript `private` keyword. ESLint checks this.
 - Do not write inline `eslint-disable` comments.
 - Do not write coverage-ignore comments. A lint rule blocks them.

@@ -311,6 +311,25 @@ module.exports = defineConfig([
     },
   },
   {
+    // Angular rules: @Service(), the default change detection, signals and no global document.
+    // This does not apply to libs/ui. The Spartan code there sets changeDetection.
+    files: ['src/**/*.ts'],
+    rules: {
+      '@angular-eslint/prefer-service-decorator': 'error',
+      '@angular-eslint/prefer-on-push-component-change-detection': [
+        'error',
+        { allowExplicitOnPush: false },
+      ],
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/prefer-output-emitter-ref': 'error',
+      '@angular-eslint/prefer-signal-model': 'error',
+      '@angular-eslint/no-global-document': 'error',
+      '@angular-eslint/no-uncalled-signals': 'error',
+      '@angular-eslint/computed-must-return': 'error',
+      '@angular-eslint/reactive-context-must-read-signal': 'error',
+    },
+  },
+  {
     // The Spartan CLI generates the helm code. Keep the Spartan conventions there.
     files: ['libs/ui/**/*.ts'],
     rules: {
@@ -343,6 +362,8 @@ module.exports = defineConfig([
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
+      '@angular-eslint/template/no-any': 'error',
+      '@angular-eslint/template/no-non-null-assertion': 'error',
       // A template reads signals. Logic goes to a computed signal in the component.
       'local/template-no-logic': 'error',
     },
