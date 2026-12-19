@@ -60,7 +60,9 @@ gh api -X POST "repos/$repo/rulesets" --input - >/dev/null <<'JSON'
           { "context": "Unit & integration tests (100% coverage)" },
           { "context": "Production build (bundle budgets)" },
           { "context": "E2E tests (Chromium, Firefox, WebKit)" },
-          { "context": "conventional-title" }
+          { "context": "conventional-title" },
+          { "context": "linked-issue" },
+          { "context": "dependency-adr" }
         ]
       }
     }

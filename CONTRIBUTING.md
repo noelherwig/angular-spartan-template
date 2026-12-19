@@ -45,6 +45,14 @@ small.
 
 Do not push directly to `main`. Do not use `--no-verify` to skip the Git hooks.
 
+| Rule                | Check                                                                     |
+| ------------------- | ------------------------------------------------------------------------- |
+| `Closes #<issue>`   | The job `linked-issue` of the workflow "PR checks"                        |
+| No commit on `main` | The pre-commit hook stops the commit                                      |
+| No `--no-verify`    | `.claude/settings.json` blocks the command for Claude Code. CI runs again |
+
+A pull request from a bot and the Release PR of release-please do not need an issue.
+
 ## Work with Claude Code
 
 Claude Code writes most of the code. A human owns each decision.
@@ -114,3 +122,4 @@ Review checks these rules.
 - Write an RFC for a large change that needs discussion first: `pnpm rfc:new "Title"`. See
   [docs/rfc](docs/rfc/README.md).
 - Get approval from the project owner before you add a dependency. Record the dependency in an ADR.
+  The job `dependency-adr` fails when no ADR of the pull request names a new package.
