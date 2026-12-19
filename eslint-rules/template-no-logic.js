@@ -1,8 +1,10 @@
 // Local ESLint rule: a template reads signals, but it does not compute values.
-// - A call outside an event binding has no arguments: `tasks()` and `tasks.isLoading()` pass,
-//   `selectedTaskIds().has(task.id)` and `format(date)` fail.
-// - A call is not made on the result of a call: `selectedTaskIds().values()` fails.
-// - An event binding can call a method with arguments: `(click)="toggleSelection(task.id)"`.
+// - A call outside an event binding has no arguments: `deliveries()` and
+//   `deliveryTracker.isLoading()` pass, `selectedDeliveryIds().has(delivery.id)` and `format(date)`
+//   fail.
+// - A call is not made on the result of a call: `deliveries().values()` fails.
+// - An event binding can call a method with arguments:
+//   `(click)="selectionToggled.emit(delivery.id)"`.
 // Review checks the logic that the rule cannot find, for example a comparison. See
 // docs/code-style.md.
 
@@ -23,7 +25,7 @@ function isInEventBinding(node) {
 }
 
 /**
- * Tells if a template node is a call, for example `tasks()` or `user?.name()`.
+ * Tells if a template node is a call, for example `deliveries()` or `user?.name()`.
  *
  * @param {any} node The template node.
  * @returns {boolean} True when the node is a call.

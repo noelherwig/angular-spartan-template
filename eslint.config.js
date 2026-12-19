@@ -311,6 +311,23 @@ module.exports = defineConfig([
     rules: { 'no-restricted-syntax': ['error', NO_PRIVATE_IDENTIFIER] },
   },
   {
+    // The layout classes of a component go on a root element in its template, not on the host.
+    // This does not apply to libs/ui, where Spartan sets the host classes.
+    files: ['src/app/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_PRIVATE_IDENTIFIER,
+        {
+          selector:
+            'Decorator[expression.callee.name="Component"] Property[key.name="host"] > ObjectExpression > Property:matches([key.name="class"], [key.value="class"])',
+          message:
+            'Put the layout classes on a root element in the template, not in `host: { class }`.',
+        },
+      ],
+    },
+  },
+  {
     // E2E steps: function-style steps and Cucumber expressions with typed parameters. This block
     // replaces the no-restricted-syntax options of the block above for e2e, so it also includes
     // NO_PRIVATE_IDENTIFIER. eslint-plugin-playwright checks the waits and the locators.

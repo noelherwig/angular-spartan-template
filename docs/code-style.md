@@ -11,27 +11,38 @@ This file contains the rules for the code in `src/`. The process rules are in
 - [Spartan and styling](#spartan-and-styling)
 - [Names](#names)
 - [Empty line after blocks](#empty-line-after-blocks)
+- [Empty lines between class members](#empty-lines-between-class-members)
 - [JSDoc](#jsdoc)
 - [Prohibited code](#prohibited-code)
 
 ## Files in `src/app`
 
-| Code                                 | Location                                       |
-| ------------------------------------ | ---------------------------------------------- |
-| A function that other files use      | Its own file: `is-late.ts` exports `isLate`    |
-| A function that works without the UI | Its own file, also with one user               |
-| Another function that one file uses  | Private in that file                           |
-| A type that belongs to one function  | The file of that function                      |
-| A type that several files share      | A type file: `theme-preference.ts`             |
-| A shared constant                    | `<noun>.ts`                                    |
-| A constant that only one file uses   | Private in that file                           |
-| A component                          | Its own folder: `shell/shell.ts`               |
-| A service or a directive             | Its own file. It is not a plain function file. |
+| Code                                | Location                                       |
+| ----------------------------------- | ---------------------------------------------- |
+| A function that other files use     | Its own file: `is-late.ts` exports `isLate`    |
+| A function that one file uses       | Private in that file                           |
+| A type that one file owns           | The file that owns it                          |
+| A type of the API contract          | The API service of its feature                 |
+| A type that crosses a layer         | A type file: `date-range.ts`                   |
+| A shared constant                   | `<noun>.ts`                                    |
+| A constant that only one file uses  | Private in that file                           |
+| A general constant without a domain | `shared/<noun>.ts`: `shared/week.ts`           |
+| A component                         | Its own folder: `shell/shell.ts`               |
+| A service or a directive            | Its own file. It is not a plain function file. |
 
+- A type starts in the file that owns it. The owner is the file that makes the values of the type.
+- An example is `theme-settings.ts`. `ThemeSettings` keeps the theme preference, so the file
+  exports `ThemePreference`.
+- Other files in the same layer import the type from that file. An example is `ThemeToggle`.
+- When a file higher up becomes the owner, move the type up to that file.
+- Put a type of the API contract in the API service of its feature. An example is `Delivery` in
+  `delivery-api.ts`.
+- `e2e/` imports a type of the API contract with `import type`.
+- Give a type its own type file only when it crosses a layer and no file owns it.
 - A plain function file exports one function. The function name is the file name in camelCase.
 - Each function file has its own spec file.
-- A type file has the name of its type: `theme-preference.ts` exports `ThemePreference`.
-- A type file with related types has the name of their common topic: `delivery.ts`.
+- A type file has the name of its type: `date-range.ts` exports `DateRange`.
+- A type file with related types has the name of their common topic.
 - A type file exports only types. Do not use a type suffix such as `.types.ts`.
 - A constant file can also export the type that comes from the constant: `status.ts` exports
   `STATUS` and `Status`.
@@ -40,7 +51,7 @@ This file contains the rules for the code in `src/`. The process rules are in
 The local ESLint rule `local/one-function-per-file` checks the function files, the spec files and
 the barrel files. ESLint also blocks a type suffix such as `.types.ts` in a file name. The coverage
 check finds a type file from its content, not from its name. Review checks the names of the type
-files, and if a function or a type is shared.
+files, if a function is shared, and if a type crosses a layer.
 
 ### Placement of components
 
@@ -70,10 +81,11 @@ glance which components are pages, and ESLint can check the layers.
 pages/deliveries/
 └── deliveries.ts|html|spec.ts          heading and <app-delivery-list />
 features/delivery/
-├── delivery-list/                      the state and the logic of the list
+├── delivery-list/                      the parent: provides the tracker, shows the children
+│   ├── delivery-row/                   a child: shows its inputs and emits outputs
 │   └── delivery-list.ts|html|spec.ts
-├── delivery-api.ts
-└── is-delivery-late.ts
+├── delivery-api.ts                     the API calls of the feature
+└── delivery-tracker.ts                 the state service of the feature
 ```
 
 ESLint (`no-restricted-imports`) blocks `inject`, signals and `HttpClient` in a page. A page can
@@ -95,46 +107,77 @@ core/shell/
 
 - Do not write inline templates. This rule differs from the Angular best-practices guide on
   purpose. All components then have the same layout.
-- The unit spec tests the component alone, with fake services. It tests what the component shows
-  and what it calculates from its state.
+- The unit spec tests the component alone. It tests what the component shows and what it emits.
+- A child spec sets the inputs and checks the outputs.
+- A parent spec replaces the API service with a fake. It uses the real state service.
 - An optional `<name>.integration.spec.ts` tests behaviour that needs the real services or a real
   browser, for example a Spartan overlay.
 - Do not test the same behaviour in both specs.
-- A component contains only logic for its UI. A `computed` signal can map, count or look up its
-  state.
-- Put logic that works without the UI in a plain function in its own file. Examples are a
-  business rule, a date calculation and a validation rule.
-- This rule also applies when only the component uses the function. The function then has its own
-  spec file.
-- Keep logic that only drives the UI of the component private in the component file. An example
-  is the conversion of a save request to the save status. The unit spec of the component tests it.
+- A component contains only logic for its UI.
+- Do not put logic that works without the UI in a component. Examples are a business rule, a
+  date calculation and a validation rule.
+- Put that logic in the state service of the feature. See [State of a feature](#state-of-a-feature).
+- The state service also maps, counts and looks up the data of the feature. Examples are
+  `deliveries` with their late status and `lateDeliveryCount` in `DeliveryTracker`.
+- Keep that logic private in the service when only the service uses it. An example is
+  `isDeliveryLate` in `DeliveryTracker`.
+- The spec of the service tests a private function through the public members of the service.
+- When other files also use the logic, move it to a plain function in its own file.
+- A `computed` signal in a component only derives a display value. An example is
+  `triggerIconName` in `ThemeToggle`.
+- Keep that display logic private in the component file. The unit spec of the component tests it.
 - The source of these rules is the Angular style guide: "Keep components and directives focused
   on presentation".
-- A method that only updates the state of the component can stay in the component. The unit
-  spec of the component tests each case.
+- A method that only changes the UI of the component can stay in the component. An example is
+  `focusMainContent` in `Shell`. The unit spec of the component tests each case.
 - Review checks these rules.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
 
+### State of a feature
+
+A feature has a parent component, a service for its state and child components. The logic then
+works without the DOM, and the template of the parent shows the data flow. Each parent has its own
+state, so no state stays after the parent closes.
+
+| Part                  | Task                                                                     | Example           |
+| --------------------- | ------------------------------------------------------------------------ | ----------------- |
+| Parent component      | Provides and injects the service. Composes the children.                 | `DeliveryList`    |
+| Service of the parent | Loads the data. Keeps the state and its logic, for example the autosave. | `DeliveryTracker` |
+| Child component       | Shows its inputs and emits outputs. It injects nothing and has no state. | `DeliveryRow`     |
+
+- Mark the service with `@Service({ autoProvided: false })`.
+- Add the service to `providers` of the parent component. Each parent then has its own instance.
+- Only the parent component injects the service.
+- The service loads all data of the feature. This includes the data that the user does not
+  change, for example the drivers.
+- The service combines the data for the children, for example `deliveries` with their late status.
+- The parent reads the signals and passes their values to the inputs of the children.
+- The parent calls the service from the outputs of the children.
+- Test the logic in the spec of the service. The spec of the parent tests the wiring.
+- Review checks these rules.
+
 ### Templates
 
-A template shows the state of the component. The component class calculates that state.
+A template shows the state. The state service of the feature or the component class calculates
+that state.
 
-| Code                                                          | Location                                |
-| ------------------------------------------------------------- | --------------------------------------- |
-| A signal read: `tasks()`, `tasks.isLoading()`                 | The template                            |
-| A pipe: `dueDate \| date: 'EEEE d MMMM y'`                    | The template                            |
-| A method call in an event binding: `toggleSelection(task.id)` | The template                            |
-| A display choice: `task.isDone ? 'Done' : 'Open'`             | The template                            |
-| A lookup: `selectedTaskIds().has(task.id)`                    | A `computed` signal in the class        |
-| A count or a filter: `selectedTaskIds().size`                 | A `computed` signal in the class        |
-| A conversion of an event value: `$event === 'on'`             | The method that the event binding calls |
+| Code                                                                    | Location                                |
+| ----------------------------------------------------------------------- | --------------------------------------- |
+| A signal read: `deliveries()`, `deliveryTracker.isLoading()`            | The template                            |
+| A pipe: `dueDate \| date: 'EEEE d MMMM y'`                              | The template                            |
+| A method call in an event binding: `selectionToggled.emit(delivery.id)` | The template                            |
+| A display choice: `delivery.isLate ? 'Late' : 'On time'`                | The template                            |
+| A lookup, a count or a filter of feature data: `lateDeliveryCount`      | A `computed` signal in the service      |
+| A display value from the state of a component: `triggerIconName`        | A `computed` signal in the component    |
+| A conversion of an event value: `$event === 'on'`                       | The method that the event binding calls |
 
 - Do not call a function with arguments in a template. A method call in an event binding is the
   only exception.
-- Do not call a method on the result of a call, for example `selectedTaskIds().values()`.
-- Put lookups, counts and filters in a `computed` signal in the class.
+- Do not call a method on the result of a call, for example `deliveries().values()`.
+- Put lookups, counts and filters of feature data in a `computed` signal in the state service.
+- Put a display value in a `computed` signal in the component.
 - Let the method of an event binding convert the event value.
 
 ESLint (`local/template-no-logic`) checks the calls. Review checks the other logic in templates,
@@ -154,6 +197,8 @@ for example a comparison.
 - Do not end a class name with `Service`, `Component` or `Directive`: `Shell`, not
   `ShellComponent`.
 - Mark a service with `@Service()`. Do not use `@Injectable({ providedIn: 'root' })`.
+- Mark the state service of a feature with `@Service({ autoProvided: false })`. See
+  [State of a feature](#state-of-a-feature).
 - Do not use `window`, `document`, `localStorage` or `matchMedia` directly in components or
   services. Inject them through `DOCUMENT` or an `InjectionToken`. An example is
   `core/theme/theme-tokens.ts`.
@@ -175,6 +220,9 @@ checks the other rules.
 - Use semantic tokens such as `bg-background` and `text-muted-foreground`.
 - Do not use raw colors. Do not write `dark:` overrides.
 - Change the theme variables in `src/styles.css`.
+- Put the layout classes of a component on a root element in its template:
+  `<div class="flex flex-col gap-6">`. Do not set `host: { class: … }`. The template then shows
+  the full markup of the component. ESLint (`no-restricted-syntax`) checks this.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
 - The review does not check any code in `libs/ui`, also not a change in it. The review and the
@@ -195,6 +243,9 @@ Each name tells what it contains and names its subject: `isDeliveryLate`, not `r
 - A boolean name starts with `is`, `has`, `should` or `can`.
 - A name tells the result, not the event: `saveDraft`, not `onSaveClick` or `handleSave`. The only
   exception is the Angular method `handleError`.
+- An output name tells what happened, in the past tense: `selectionToggled`, not
+  `toggleSelection` or `selectionToggle`. The parent then calls a method with a verb name:
+  `(selectionToggled)="deliveryTracker.toggleSelection($event)"`.
 - Do not use generic names such as `result`, `data`, `value`, `item`, `temp` or one letter.
 - Do not add a `$` suffix to a name, also not to an observable: `deliveries`, not `deliveries$`.
   The name tells what the code gives, not its type.
@@ -219,6 +270,27 @@ return storedPreference;
 ```
 
 ESLint (`@stylistic/padding-line-between-statements`) checks and fixes this.
+
+## Empty lines between class members
+
+Put related one-line members together, without an empty line. Examples are the injected
+dependencies, the inputs and the private subjects.
+
+- Put one empty line between two groups.
+- Put one empty line before and after a member that has more than one line.
+- Put one empty line before a member with a comment.
+
+```ts
+readonly lateDeliveryCount = input.required<number>();
+readonly deliveryCount = input.required<number>();
+readonly saveStatus = input.required<SaveStatus>();
+
+readonly retryRequested = output();
+
+protected readonly isSaveFailed = computed(() => this.saveStatus() === 'failed');
+```
+
+Review checks this. Prettier keeps the empty lines, and no lint rule checks them.
 
 ## JSDoc
 

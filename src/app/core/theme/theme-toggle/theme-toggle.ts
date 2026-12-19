@@ -3,8 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMonitor, lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { ThemeSettings } from '../theme-settings';
-import { type ThemePreference } from '../theme-preference';
+import { ThemeSettings, type ThemePreference } from '../theme-settings';
 
 interface ThemeOption {
   readonly value: ThemePreference;
