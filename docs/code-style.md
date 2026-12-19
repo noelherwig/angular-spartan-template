@@ -62,6 +62,29 @@ core/shell/
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
 `component-max-inline-declarations`).
 
+### Templates
+
+A template shows the state of the component. The component class calculates that state.
+
+| Code                                                          | Location                                |
+| ------------------------------------------------------------- | --------------------------------------- |
+| A signal read: `tasks()`, `tasks.isLoading()`                 | The template                            |
+| A pipe: `dueDate \| date: 'EEEE d MMMM y'`                    | The template                            |
+| A method call in an event binding: `toggleSelection(task.id)` | The template                            |
+| A display choice: `task.isDone ? 'Done' : 'Open'`             | The template                            |
+| A lookup: `selectedTaskIds().has(task.id)`                    | A `computed` signal in the class        |
+| A count or a filter: `selectedTaskIds().size`                 | A `computed` signal in the class        |
+| A conversion of an event value: `$event === 'on'`             | The method that the event binding calls |
+
+- Do not call a function with arguments in a template. A method call in an event binding is the
+  only exception.
+- Do not call a method on the result of a call, for example `selectedTaskIds().values()`.
+- Put lookups, counts and filters in a `computed` signal in the class.
+- Let the method of an event binding convert the event value.
+
+ESLint (`local/template-no-logic`) checks the calls. Review checks the other logic in templates,
+for example a comparison.
+
 ## Angular
 
 - Use standalone components.
