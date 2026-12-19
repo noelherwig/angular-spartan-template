@@ -3,11 +3,8 @@
 Each e2e test is a Gherkin scenario. [playwright-bdd](https://vitalets.github.io/playwright-bdd)
 runs the scenarios. Do not write plain Playwright specs.
 
-`pnpm e2e` runs `bddgen` and then `playwright test`. `bddgen` writes the generated specs to
-`.features-gen/`. Git ignores this folder.
-
-`pnpm e2e:check` checks the feature files and the unused steps. It does not run the scenarios. CI
-runs it.
+The commands, the build and the browsers of the e2e tests are in
+[docs/architecture.md](../docs/architecture.md#e2e-tests).
 
 ## Layout
 
@@ -63,15 +60,14 @@ the file names in `e2e/features`.
 - Find elements in the order of
   [Find elements](../docs/testing.md#find-elements). An example is
   `page.getByRole('button', { name: 'Save' })`.
-- Do not use CSS selectors. `page.locator('html')` is the only exception. The `<html>` element has
-  no role. The theme steps use it to check the `dark` class.
+- `page.locator('html')` is the only exception to the rule against CSS selectors. The `<html>`
+  element has no role. The theme steps use it to check the `dark` class.
 - Do not use fixed waits (`waitForTimeout`). Use web-first assertions (`await expect(...)`).
 - Set the color scheme with `page.emulateMedia({ colorScheme })`. Do not rely on the operating
   system.
 - Use Cucumber expressions (`{string}`, `{word}`, `{int}`) for parameters. Give the parameters a
   type in the step function.
 - Test user flows. Do not test details that unit or integration tests already cover.
-- Chromium runs on your computer. Chromium, Firefox and WebKit run in CI.
 
 ESLint checks the CSS selectors, the fixed waits, the Cucumber expressions and the types of the
 parameters.

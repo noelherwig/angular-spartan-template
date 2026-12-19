@@ -69,7 +69,8 @@ Sources: the
 
 Unit and integration tests use the arrange-act-assert layout:
 
-- Each test name starts with "should": `it('should show the moon icon while the dark theme is active')`.
+- Each test name starts with "should":
+  `it('should show the moon icon while the dark theme is active')`.
 - Each test has an arrange block, an act block and an assert block.
 - Put one empty line between the blocks. Do not label the blocks with comments.
 - Write one case in each `it`. Do not use `it.each`, `test.each` or `describe.each`.
@@ -108,8 +109,9 @@ it('should apply and store an explicit preference', () => {
 });
 ```
 
-ESLint checks the test names, the capital letter of a nested `describe`, `.each`, the block labels, the empty lines around tests and before
-the assert block, the restore of spies and the order in the file. Review checks the empty line between arrange and act.
+ESLint checks the test names, the capital letter of a nested `describe`, `.each`, the block labels,
+the empty lines around tests and before the assert block, the restore of spies and the order in the
+file. Review checks the empty line between arrange and act.
 
 ## Coverage
 
