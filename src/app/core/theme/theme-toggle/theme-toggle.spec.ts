@@ -4,6 +4,9 @@ import { render, screen, within } from '@testing-library/angular';
 import { ThemeSettings } from '../theme-settings';
 import { ThemeToggle } from './theme-toggle';
 
+/** Finds the `d` attribute of each `<path>` in SVG markup. */
+const SVG_PATH_ATTRIBUTE = /\sd="([^"]*)"/g;
+
 describe('ThemeToggle', () => {
   it('should render a button to change the theme', async () => {
     await renderToggle('light');
@@ -44,10 +47,5 @@ function getTriggerIconPaths(): string[] {
 }
 
 function getSvgPaths(svgMarkup: string): string[] {
-  const svgTemplate = document.createElement('template');
-  svgTemplate.innerHTML = svgMarkup;
-
-  return [...svgTemplate.content.querySelectorAll('path')].map(
-    (pathElement) => pathElement.getAttribute('d') ?? '',
-  );
+  return [...svgMarkup.matchAll(SVG_PATH_ATTRIBUTE)].map(([, pathData]) => pathData ?? '');
 }
