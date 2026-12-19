@@ -109,6 +109,8 @@ core/shell/
   is the conversion of a save request to the save status. The unit spec of the component tests it.
 - The source of these rules is the Angular style guide: "Keep components and directives focused
   on presentation".
+- A method that only updates the state of the component can stay in the component. The unit
+  spec of the component tests each case.
 - Review checks these rules.
 
 ESLint checks the folder, the template file and the spec file (`local/component-folder`,
@@ -166,6 +168,11 @@ for example a comparison.
 - Change the theme variables in `src/styles.css`.
 - The Spartan CLI generates the code in `libs/ui`. Change it only on purpose, and keep the Spartan
   conventions there.
+- The review does not check any code in `libs/ui`, also not a change in it. The review and the
+  tests check how the app uses the components. axe and the e2e scenarios check the rendered
+  components.
+- A design system that reviews, tests and documents the components can replace this exception
+  later.
 
 ## Names
 

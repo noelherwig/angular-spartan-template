@@ -59,7 +59,8 @@ Claude Code writes most of the code. A human owns each decision.
 | Ship   | Claude Code | Commit, push and open the pull request.                                   |
 | Merge  | Human       | Merge the pull request. Claude Code does not merge.                       |
 
-- Do not merge code that you cannot explain.
+- Do not merge code that you cannot explain. The only exception is the code in `libs/ui`. See
+  [Spartan and styling](docs/code-style.md#spartan-and-styling).
 - `.claude/settings.json` blocks the merge commands of the GitHub CLI for Claude Code.
 - Turn a repeated mistake into a lint rule, a CI check or a rule in the documentation.
 
