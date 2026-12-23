@@ -11,6 +11,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      # Angular 22.3 supports only TypeScript 6.0. Change this rule when a new version of Angular
+      # supports a later version. See the peer dependency of @angular/compiler-cli.
+      - dependency-name: typescript
+        versions: ['>=6.1']
     groups:
       angular:
         patterns:
@@ -45,7 +50,8 @@ updates:
         patterns: ['tailwindcss', '@tailwindcss/*', 'tw-animate-css', 'postcss']
 
   - package-ecosystem: github-actions
-    directory: /
+    # The root covers only the workflows. Each composite action has its own folder.
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
       day: monday
