@@ -1,5 +1,5 @@
 Feature: Not-found page
-  An unknown URL shows a not-found page. The page has a link back to the home page.
+  Each unknown URL shows a not-found page. The page has a link back to the home page.
 
   Scenario: An unknown URL shows the not-found page
     Given I open the page "/does-not-exist"

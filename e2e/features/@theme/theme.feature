@@ -1,5 +1,5 @@
 Feature: Theme
-  A visitor can choose a light or a dark theme. Before the visitor chooses,
+  The visitor can choose a light or a dark theme. Before the visitor chooses,
   the theme follows the operating system ("System").
 
   Scenario: Before a choice, the theme follows the light color scheme

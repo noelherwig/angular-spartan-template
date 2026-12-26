@@ -49,6 +49,8 @@ the file names in `e2e/features`.
   the feature first.
 - The VS Code extension "Cucumber (Gherkin) Full Support" completes step text and shows undefined
   steps.
+- Do not start a line of a feature description with "A", "An", "In", "No" or a step word such as
+  "When". The extension reads that line as a step and shows a warning.
 - End each scenario with `Then the page has no accessibility violations`. Each scenario opens a
   page. This step runs axe. It fails on serious or critical WCAG 2.1 AA violations.
 - Make each scenario independent. Do not share state between scenarios. Do not rely on the order.

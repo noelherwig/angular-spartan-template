@@ -1,5 +1,5 @@
 Feature: Skip link
-  A keyboard user can skip the header. The skip link moves the focus to the main content.
+  Keyboard users can skip the header. The skip link moves the focus to the main content.
   The browser stays on the current page.
 
   Scenario: The skip link moves the focus to the main content of a deep page
