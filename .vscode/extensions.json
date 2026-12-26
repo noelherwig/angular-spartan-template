@@ -6,7 +6,7 @@
     "bradlc.vscode-tailwindcss",
     "vitest.explorer",
     "ms-playwright.playwright",
-    "cucumberopen.cucumber-official",
+    "alexkrechik.cucumberautocomplete",
     "editorconfig.editorconfig"
   ]
 }
