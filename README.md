@@ -76,8 +76,15 @@ pnpm start                     # http://localhost:4200
    The script sets squash-only merges, a ruleset for `main` with required checks, the Actions
    permissions, Dependabot alerts and GitHub Pages.
 
-7. Optional: add a fine-grained token as the `RELEASE_PLEASE_TOKEN` secret. CI then also runs on
-   the Release PRs of release-please. See `.github/workflows/release-please.yml`.
+7. Add the release token before the first `feat:` or `fix:` commit goes to `main`. That commit opens
+   the first Release PR.
+   - Make a
+     [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the
+     repository.
+   - Give the token read and write access to **Contents** and **Pull requests**.
+   - Run `gh secret set RELEASE_PLEASE_TOKEN` and paste the token.
+
+   Without this token, the required checks do not run on the Release PR. You then cannot merge it.
 
 For the template repository, run `bash scripts/setup-repo.sh --template`. The script then also
 marks the repository as a template.

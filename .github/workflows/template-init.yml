@@ -32,7 +32,9 @@ jobs:
       - name: Reset version and changelog
         run: |
           node -e "const f='package.json';const p=require('./'+f);p.version='0.1.0';require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
-          printf '{\n  ".": "0.1.0"\n}\n' > .release-please-manifest.json
+          # release-please reads 0.0.0 as "no release". The first release then gets the
+          # "initial-version" of release-please-config.json.
+          printf '{\n  ".": "0.0.0"\n}\n' > .release-please-manifest.json
           rm -f CHANGELOG.md
 
       - name: Commit
