@@ -47,7 +47,8 @@ the file names in `e2e/features`.
   about the DOM.
 - Use an existing step before you add a new step. Look in `shared.steps.ts` and in the steps of
   the feature first.
-- The Cucumber VS Code extension completes step text and shows undefined steps.
+- The VS Code extension "Cucumber (Gherkin) Full Support" completes step text and shows undefined
+  steps.
 - End each scenario with `Then the page has no accessibility violations`. Each scenario opens a
   page. This step runs axe. It fails on serious or critical WCAG 2.1 AA violations.
 - Make each scenario independent. Do not share state between scenarios. Do not rely on the order.
