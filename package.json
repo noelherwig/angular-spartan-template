@@ -32,7 +32,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@angular/cdk": "^22.3.0",
+    "@angular/cdk": "^22.3.5",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
@@ -70,7 +70,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/eslint-plugin": "1.6.28",
-    "angular-eslint": "22.8.0",
+    "angular-eslint": "22.9.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.6",
