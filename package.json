@@ -60,7 +60,7 @@
     "@playwright/test": "^1.66.1",
     "@spartan-ng/cli": "1.11.3",
     "@spartan-ng/mcp": "1.11.3",
-    "@stylistic/eslint-plugin": "6.1.0",
+    "@stylistic/eslint-plugin": "6.1.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@testing-library/angular": "^19.7.0",
     "@testing-library/dom": "^10.4.2",
